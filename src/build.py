@@ -1,5 +1,5 @@
 """把最新的遊戲和 Firebase 連線合成可以公開放置的網站：python3 build.py <輸出資料夾> <node_modules>"""
-import re,shutil,sys
+import hashlib,re,shutil,sys
 from pathlib import Path
 here=Path(__file__).resolve().parent;out=Path(sys.argv[1]);nm=Path(sys.argv[2])
 s=(here.parent.parent/'capybara-3d-shooter/index.html').read_text('utf8')
@@ -16,6 +16,8 @@ swap('#webJoin[hidden]{display:none}','#webJoin[hidden]{display:none}#way{border
 swap("$('webJoin').hidden=!web||!!party||room.busy;","$('webJoin').hidden=!web||!!party||room.busy;web&&room.way($('webJoin').hidden);")
 s=re.sub(r'<meta name="claude:search"[^>]*>\n','<meta name="description" content="卡皮巴拉 3D 槍戰，2 到 6 人連線對戰，不用登入。">\n<meta property="og:title" content="卡皮巴拉槍戰">\n',s)
 left=re.findall(r'.{0,30}Claude.{0,30}',s);assert not left,left
+build=hashlib.sha256(s.encode()).hexdigest()[:8]
+swap('<script src="config.js"></script>\n',f'<script>window.CAPY_BUILD="{build}"</script>\n<script src="config.js"></script>\n')
 out.mkdir(parents=True,exist_ok=True);(out/'index.html').write_text(s,'utf8')
 for f in['room-firebase.js','room-phone.js','room.js','config.js']:shutil.copyfile(here/f,out/f)
 for f in['firebase/firebase-app-compat.js','firebase/firebase-database-compat.js','three/build/three.min.js','peerjs/dist/peerjs.min.js']:shutil.copyfile(nm/f,out/Path(f).name)

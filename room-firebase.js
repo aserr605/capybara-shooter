@@ -35,7 +35,7 @@ const room={web:true,code:null,busy:false,guest:false,
   async presence(o){mine={...mine};for(const k in o)o[k]===null||o[k]===undefined?delete mine[k]:mine[k]=o[k];later();fire()},
   peers:snap,onPeers(h){hs.push(h);fire();return()=>{hs=hs.filter(x=>x!=h)}},connected:()=>online,
   async host(){room.leave();const g=gen;room.busy=true;open();try{for(let i=0;;i++){const code=String(50000+Math.random()*50000|0);const v=await peek(code);check(g);if(!v){join(code,false);break}if(i>8)throw Error('房間太多了，等一下再試')}}finally{if(g===gen)room.busy=false}},
-  async enter(code){room.leave();const g=gen;room.busy=true;open();try{const v=await peek(code);check(g);if(!v||!Object.values(v).some(p=>p.in))throw Error('找不到這個房號');if(Object.keys(v).length>=SEATS)throw Error('這個房間滿了');join(code,true)}finally{if(g===gen)room.busy=false}},
+  async enter(code){room.leave();const g=gen;room.busy=true;open();try{const v=await peek(code);check(g);if(!v||!Object.values(v).some(p=>p.in))throw Error('找不到這個房號');if(Object.values(v).some(p=>p.n&&p.b!==JSON.stringify(mine.b)))throw Error('版本不同，請兩邊都重新整理遊戲');if(Object.keys(v).length>=SEATS)throw Error('這個房間滿了');join(code,true)}finally{if(g===gen)room.busy=false}},
   leave(){gen++;room.busy=false;clearTimeout(timer);timer=0;if(ref)ref.off('value',onVal);if(node){const n=node;quiet(n.child('in').remove());quiet(n.onDisconnect().cancel());setTimeout(()=>quiet(n.remove()),200)}
     node=ref=onVal=me=null;seen=new Map;room.code=null;room.guest=false;clearTimeout(closing);if(db)closing=setTimeout(()=>{if(!node&&!room.busy)db.goOffline()},3000)}};
 if(window.firebase&&window.CAPY_DB){firebase.initializeApp({databaseURL:CAPY_DB});db=firebase.database();if(window.CAPY_EMU)db.useEmulator(...CAPY_EMU);

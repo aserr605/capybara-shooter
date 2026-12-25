@@ -15,5 +15,7 @@ const room={web:true,get code(){return cur.code},get busy(){return cur.busy},get
   enter(code){const k=code[0]<'5'?'phone':'fire';if(!R[k])return Promise.reject(Error('找不到這個房號'));use(k);return only(cur.enter(code))},
   leave(){turn++;cur.leave()},
   way(hide){$('way').hidden=hide||kinds.length<2;$('wayT').textContent=TXT[want];for(const i of document.getElementsByName('way')){i.checked=i.value==want;i.onchange=()=>{want=i.value;try{localStorage.setItem('capy3d-way',want)}catch{}$('wayT').textContent=TXT[want]}}}};
+/* 版本不同時地圖對不上，所以加入時會比對版本 */
+room.presence({b:window.CAPY_BUILD||''});
 if(kinds.length)window.claude={use:async n=>n=='room'?room:null};
 }
